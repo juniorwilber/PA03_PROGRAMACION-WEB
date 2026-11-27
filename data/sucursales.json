@@ -1,0 +1,5 @@
+[
+  { "id": 1, "nombre": "Sucursal Brasil", "direccion": "Av. Brasil s/n", "distrito": "Pichari", "color": "rojo" },
+  { "id": 2, "nombre": "Sucursal La Cultura", "direccion": "Av. La Cultura N.° 525", "distrito": "Pichari", "color": "azul" },
+  { "id": 3, "nombre": "Sucursal Kimbiri", "direccion": "Av. Los Ángeles", "distrito": "Kimbiri", "color": "gris" }
+]

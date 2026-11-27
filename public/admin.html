@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración | MYS Sistemas</title>
+  <link rel="icon" href="img/logo/favicon.png" type="image/png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="admin-body">
+<div id="admin" v-cloak>
+
+  <nav class="navbar navbar-dark fixed-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+        <img src="img/logo/logo-mys.png" alt="MYS Sistemas" class="logo">
+        <span class="fs-6 d-none d-sm-inline">Panel de administración</span>
+      </a>
+      <a href="index.html" class="btn btn-carrito btn-sm"><i class="bi bi-shop"></i> Ver tienda</a>
+    </div>
+  </nav>
+
+  <div class="container pb-5">
+    <ul class="nav nav-pills admin-tabs mb-4 gap-2">
+      <li class="nav-item" v-for="t in pestanas" :key="t.id">
+        <button class="nav-link" :class="{ active: pestana === t.id }" @click="cambiarPestana(t.id)">
+          <i class="bi" :class="t.icono"></i> {{ t.nombre }}
+        </button>
+      </li>
+    </ul>
+
+    <!-- ========== PRODUCTOS ========== -->
+    <section v-if="pestana === 'productos'" class="panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="mb-0">Productos</h2>
+        <button class="btn btn-primary" @click="nuevoProducto"><i class="bi bi-plus-lg"></i> Nuevo producto</button>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-5">
+          <input type="search" class="form-control" placeholder="Buscar por nombre..." v-model="filtroProductos.q">
+        </div>
+        <div class="col-6 col-md-4">
+          <select class="form-select" v-model="filtroProductos.categoria">
+            <option value="todas">Todas las categorías</option>
+            <option v-for="c in categorias" :key="c" :value="c">{{ c }}</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" v-model="filtroProductos.orden">
+            <option value="recientes">Más recientes</option>
+            <option value="menor">Menor precio</option>
+            <option value="mayor">Mayor precio</option>
+          </select>
+        </div>
+      </div>
+      <p class="text-muted small">
+        {{ totalProductos.toLocaleString("es-PE") }} productos
+        <span v-if="tiempoProductos !== null">· respuesta del servidor en {{ tiempoProductos }} ms</span>
+      </p>
+
+      <div class="text-center my-4" v-if="cargandoProductos"><div class="spinner-border text-primary"></div></div>
+      <div class="table-responsive" v-else>
+        <table class="table table-hover tabla-admin">
+          <thead>
+            <tr><th></th><th>SKU</th><th>Nombre</th><th>Categoría</th><th class="text-end">Precio</th><th class="text-end">Stock</th><th class="text-end">Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="p in productos" :key="p.id">
+              <td><img :src="p.imagen" :alt="p.nombre" class="miniatura" loading="lazy"></td>
+              <td class="text-muted small">{{ p.sku }}</td>
+              <td>{{ p.nombre }}</td>
+              <td>{{ p.categoria }}</td>
+              <td class="text-end">S/ {{ p.precio.toFixed(2) }}</td>
+              <td class="text-end"><span :class="{ 'text-danger fw-bold': p.stock <= 5 }">{{ p.stock }}</span></td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-sm btn-outline-primary" @click="editarProducto(p)" title="Editar"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-sm btn-outline-danger ms-1" @click="borrarProducto(p)" title="Eliminar"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+            <tr v-if="productos.length === 0"><td colspan="7" class="text-center text-muted">No hay productos con esos filtros.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center" v-if="siguienteProductos">
+        <button class="btn btn-outline-primary" @click="cargarProductos(true)" :disabled="cargandoMas">Cargar más</button>
+      </div>
+    </section>
+
+    <!-- ========== PEDIDOS ========== -->
+    <section v-if="pestana === 'pedidos'" class="panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="mb-0">Pedidos</h2>
+        <select class="form-select w-auto" v-model="filtroEstado">
+          <option value="">Todos los estados</option>
+          <option v-for="e in estados" :key="e" :value="e">{{ e }}</option>
+        </select>
+      </div>
+      <p class="text-muted small" v-if="tiempoPedidos !== null">Respuesta del servidor en {{ tiempoPedidos }} ms</p>
+      <div class="text-center my-4" v-if="cargandoPedidos"><div class="spinner-border text-primary"></div></div>
+      <div class="table-responsive" v-else>
+        <table class="table table-hover tabla-admin">
+          <thead>
+            <tr><th>N.°</th><th>Fecha</th><th>Cliente</th><th>Productos</th><th class="text-end">Total</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="p in pedidos" :key="p._id">
+              <td class="fw-bold">{{ p.numero }}</td>
+              <td class="text-nowrap">{{ fecha(p.fecha) }}</td>
+              <td>{{ p.cliente }}</td>
+              <td class="small">{{ p.productos.map(l => l.cantidad + "× " + l.nombre).join(", ") }}</td>
+              <td class="text-end text-nowrap">S/ {{ p.total.toFixed(2) }}</td>
+              <td>
+                <select class="form-select form-select-sm" style="min-width: 8.5rem" :value="p.estado" @change="actualizarEstado(p, $event.target.value)">
+                  <option v-for="e in estados" :key="e" :value="e">{{ e }}</option>
+                </select>
+              </td>
+              <td><button class="btn btn-sm btn-outline-danger" @click="borrarPedido(p)" title="Eliminar"><i class="bi bi-trash"></i></button></td>
+            </tr>
+            <tr v-if="pedidos.length === 0"><td colspan="7" class="text-center text-muted">No hay pedidos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center" v-if="siguientePedidos">
+        <button class="btn btn-outline-primary" @click="cargarPedidos(true)" :disabled="cargandoMas">Cargar más</button>
+      </div>
+    </section>
+
+    <!-- ========== MENSAJES ========== -->
+    <section v-if="pestana === 'mensajes'" class="panel">
+      <h2>Mensajes de contacto</h2>
+      <div class="table-responsive">
+        <table class="table tabla-admin">
+          <thead><tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Asunto</th><th>Mensaje</th></tr></thead>
+          <tbody>
+            <tr v-for="m in mensajes" :key="m._id">
+              <td class="text-nowrap">{{ fecha(m.fecha) }}</td><td>{{ m.nombre }}</td><td>{{ m.correo }}</td>
+              <td>{{ m.asunto }}</td><td>{{ m.mensaje }}</td>
+            </tr>
+            <tr v-if="mensajes.length === 0"><td colspan="5" class="text-center text-muted">Todavía no hay mensajes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== REPORTES ========== -->
+    <section v-if="pestana === 'reportes'">
+      <div class="d-flex justify-content-end mb-3">
+        <select class="form-select w-auto" v-model.number="diasReporte">
+          <option :value="30">Últimos 30 días</option>
+          <option :value="90">Últimos 90 días</option>
+          <option :value="365">Último año</option>
+        </select>
+      </div>
+      <div class="text-center my-4" v-if="!reportes"><div class="spinner-border text-primary"></div></div>
+      <div class="row g-3" v-else>
+        <div class="col-md-6"><div class="panel"><p class="text-muted mb-1">Pedidos</p><p class="dato-grande mb-0">{{ reportes.resumen.pedidos.toLocaleString("es-PE") }}</p></div></div>
+        <div class="col-md-6"><div class="panel"><p class="text-muted mb-1">Ingresos</p><p class="dato-grande mb-0">S/ {{ reportes.resumen.ingresos.toLocaleString("es-PE", { minimumFractionDigits: 2 }) }}</p></div></div>
+        <div class="col-lg-7">
+          <div class="panel h-100">
+            <h2>Ventas por categoría</h2>
+            <div v-for="c in reportes.categorias" :key="c.categoria" class="mb-2">
+              <div class="d-flex justify-content-between small"><span>{{ c.categoria }} ({{ c.unidades }} u.)</span><span>S/ {{ c.ingresos.toLocaleString("es-PE") }}</span></div>
+              <div class="barra" :style="{ width: (c.ingresos / reportes.categorias[0].ingresos * 100) + '%' }"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="panel mb-3">
+            <h2>Más vendidos</h2>
+            <ol class="mb-0 small"><li v-for="t in reportes.top" :key="t._id">{{ t.nombre }} — <b>{{ t.unidades }}</b> u.</li></ol>
+          </div>
+          <div class="panel">
+            <h2>Stock bajo (≤ 5)</h2>
+            <ul class="list-unstyled mb-0 small">
+              <li v-for="p in stockBajo" :key="p.id" class="d-flex justify-content-between border-bottom py-1">
+                <span>{{ p.nombre }}</span><span class="text-danger fw-bold">{{ p.stock }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== RENDIMIENTO ========== -->
+    <section v-if="pestana === 'rendimiento'">
+      <div class="panel mb-3">
+        <h2>Plan de ejecución de la consulta del catálogo (explain)</h2>
+        <p class="text-muted small">Muestra cómo MongoDB resuelve la misma consulta que hace la tienda con estos filtros.</p>
+        <div class="row g-2 mb-3">
+          <div class="col-md-4"><input class="form-control" placeholder="Texto a buscar (ej.: lenovo)" v-model="filtroExplain.q"></div>
+          <div class="col-md-3">
+            <select class="form-select" v-model="filtroExplain.categoria">
+              <option value="todas">Todas las categorías</option>
+              <option v-for="c in categorias" :key="c" :value="c">{{ c }}</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" v-model="filtroExplain.orden">
+              <option value="recientes">Más recientes</option>
+              <option value="menor">Menor precio</option>
+              <option value="mayor">Mayor precio</option>
+            </select>
+          </div>
+          <div class="col-md-2"><button class="btn btn-primary w-100" @click="analizar"><i class="bi bi-search"></i> Analizar</button></div>
+        </div>
+        <div v-if="explain">
+          <p class="mb-2">
+            <span class="badge" :class="explain.resumen.usaIndice ? 'etiqueta-ok' : 'etiqueta-mal'">
+              {{ explain.resumen.usaIndice ? "Usa índice: " + explain.resumen.indices.join(", ") : "Sin índice (COLLSCAN)" }}
+            </span>
+            <span class="badge ms-1" :class="explain.resumen.ordenEnMemoria ? 'etiqueta-mal' : 'etiqueta-ok'">
+              {{ explain.resumen.ordenEnMemoria ? "Ordena en memoria (SORT)" : "Orden resuelto por el índice" }}
+            </span>
+          </p>
+          <div class="plan mb-2">{{ explain.resumen.plan }}</div>
+          <div class="row text-center g-2">
+            <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="dato-grande">{{ explain.resumen.clavesExaminadas }}</div><small>claves examinadas</small></div></div>
+            <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="dato-grande">{{ explain.resumen.docsExaminados }}</div><small>documentos examinados</small></div></div>
+            <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="dato-grande">{{ explain.resumen.devueltos }}</div><small>documentos devueltos</small></div></div>
+            <div class="col-6 col-md-3"><div class="border rounded p-2"><div class="dato-grande">{{ explain.resumen.tiempoMs }}</div><small>ms en MongoDB</small></div></div>
+          </div>
+          <p class="small text-muted mt-2 mb-0">Filtro: <code>{{ JSON.stringify(explain.filtro) }}</code> · Orden: <code>{{ JSON.stringify(explain.sort) }}</code></p>
+        </div>
+      </div>
+
+      <div class="panel mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h2>Índices y uso ($indexStats)</h2>
+          <button class="btn btn-sm btn-outline-primary" @click="cargarIndices"><i class="bi bi-arrow-clockwise"></i></button>
+        </div>
+        <div v-for="col in indices" :key="col.coleccion" class="mb-3">
+          <h3 class="h6 mt-3">{{ col.coleccion }} <small class="text-muted">· {{ (col.documentos || 0).toLocaleString("es-PE") }} documentos · {{ col.tamanoDatosKB.toLocaleString("es-PE") }} KB de datos</small></h3>
+          <table class="table table-sm tabla-admin">
+            <thead><tr><th>Índice</th><th>Campos</th><th class="text-end">Usos</th><th class="text-end">Tamaño</th></tr></thead>
+            <tbody>
+              <tr v-for="i in col.indices" :key="i.nombre">
+                <td>{{ i.nombre }}</td><td><code>{{ JSON.stringify(i.campos) }}</code></td>
+                <td class="text-end">{{ i.usos.toLocaleString("es-PE") }}</td><td class="text-end">{{ i.tamanoKB.toLocaleString("es-PE") }} KB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Peticiones lentas y caché</h2>
+        <p class="small text-muted" v-if="lentas">
+          Caché: {{ lentas.cache.aciertos }} aciertos, {{ lentas.cache.fallos }} fallos · claves: {{ lentas.cache.claves.join(", ") || "ninguna" }}
+        </p>
+        <table class="table table-sm tabla-admin" v-if="lentas && lentas.peticiones.length">
+          <thead><tr><th>Fecha</th><th>Método</th><th>URL</th><th class="text-end">ms</th></tr></thead>
+          <tbody><tr v-for="(p, i) in lentas.peticiones" :key="i"><td>{{ fecha(p.fecha) }}</td><td>{{ p.metodo }}</td><td><code>{{ p.url }}</code></td><td class="text-end">{{ p.ms }}</td></tr></tbody>
+        </table>
+        <p class="text-muted small mb-0" v-else>No se registraron peticiones lentas.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal crear / editar producto -->
+  <div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="tituloProducto" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <form class="modal-content" novalidate @submit.prevent="guardarProducto">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tituloProducto">{{ editandoId ? "Editar producto" : "Nuevo producto" }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="p-nombre">Nombre</label>
+              <input id="p-nombre" class="form-control" v-model="formProducto.nombre" :class="{ 'is-invalid': erroresProducto.nombre }">
+              <div class="invalid-feedback">{{ erroresProducto.nombre }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="p-categoria">Categoría</label>
+              <input id="p-categoria" class="form-control" list="lista-categorias" v-model="formProducto.categoria" :class="{ 'is-invalid': erroresProducto.categoria }">
+              <datalist id="lista-categorias"><option v-for="c in categorias" :key="c" :value="c"></option></datalist>
+              <div class="invalid-feedback">{{ erroresProducto.categoria }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="p-precio">Precio (S/)</label>
+              <input id="p-precio" type="number" step="0.01" min="0" class="form-control" v-model.number="formProducto.precio" :class="{ 'is-invalid': erroresProducto.precio }">
+              <div class="invalid-feedback">{{ erroresProducto.precio }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="p-stock">Stock</label>
+              <input id="p-stock" type="number" step="1" min="0" class="form-control" v-model.number="formProducto.stock" :class="{ 'is-invalid': erroresProducto.stock }">
+              <div class="invalid-feedback">{{ erroresProducto.stock }}</div>
+            </div>
+            <div class="col-md-9">
+              <label class="form-label" for="p-imagen">Imagen</label>
+              <select id="p-imagen" class="form-select" v-model="formProducto.imagen">
+                <option v-for="img in imagenes" :key="img" :value="img">{{ img.split("/").pop() }}</option>
+              </select>
+            </div>
+            <div class="col-md-3 text-center"><img :src="formProducto.imagen" alt="" class="miniatura" style="width:80px;height:80px"></div>
+            <div class="col-12">
+              <label class="form-label" for="p-descripcion">Descripción</label>
+              <textarea id="p-descripcion" class="form-control" rows="3" v-model="formProducto.descripcion"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" :disabled="guardando">
+            <span class="spinner-border spinner-border-sm" v-if="guardando"></span> Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <transition name="aviso">
+    <div class="aviso" :class="{ error: aviso.tipo === 'error' }" role="status" v-if="aviso.visible">{{ aviso.texto }}</div>
+  </transition>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#f3f5f9"/>
+  <rect x="55" y="60" width="90" height="62" rx="6" fill="none" stroke="#9aa5b8" stroke-width="6"/>
+  <path d="M45 132h110l-8 12H53z" fill="#9aa5b8"/>
+  <text x="100" y="172" font-family="Arial, sans-serif" font-size="14" fill="#6b7280" text-anchor="middle">MYS Sistemas</text>
+</svg>

@@ -1,0 +1,14 @@
+[
+  { "id": 1, "nombre": "Laptop Lenovo V15 G4 Core i3", "categoria": "Laptops", "precio": 1899, "stock": 5, "imagen": "img/productos/laptop-lenovo-v15.jpg" },
+  { "id": 2, "nombre": "Laptop HP 15 Core i5 táctil", "categoria": "Laptops", "precio": 2699, "stock": 3, "imagen": "img/productos/laptop-hp-15-tactil.jpg" },
+  { "id": 3, "nombre": "Laptop HP Pavilion 15 Ryzen 5", "categoria": "Laptops", "precio": 2499, "stock": 4, "imagen": "img/productos/laptop-hp-pavilion.jpg" },
+  { "id": 4, "nombre": "Laptop gamer Lenovo LOQ Core i5", "categoria": "Laptops", "precio": 3899, "stock": 2, "imagen": "img/productos/laptop-lenovo-loq.jpg" },
+  { "id": 5, "nombre": "Monitor Teros 22\" Full HD", "categoria": "Monitores", "precio": 399, "stock": 8, "imagen": "img/productos/monitor-teros-22.jpg" },
+  { "id": 6, "nombre": "Monitor Advance 27\" Full HD", "categoria": "Monitores", "precio": 649, "stock": 6, "imagen": "img/productos/monitor-advance-27.jpg" },
+  { "id": 7, "nombre": "Mouse inalámbrico Logitech M170", "categoria": "Mouse", "precio": 39, "stock": 20, "imagen": "img/productos/mouse-logitech-m170.jpg" },
+  { "id": 8, "nombre": "Mouse gamer Genius Scorpion M700", "categoria": "Mouse", "precio": 69, "stock": 12, "imagen": "img/productos/mouse-genius-m700.jpg" },
+  { "id": 9, "nombre": "Teclado gamer Halion Asgard RGB", "categoria": "Teclados", "precio": 149, "stock": 7, "imagen": "img/productos/teclado-halion-asgard.jpg" },
+  { "id": 10, "nombre": "Combo teclado y mouse inalámbrico Teros", "categoria": "Teclados", "precio": 59, "stock": 15, "imagen": "img/productos/teclado-mouse-teros.jpg" },
+  { "id": 11, "nombre": "Audífonos inalámbricos Philips Bass+", "categoria": "Audífonos", "precio": 119, "stock": 9, "imagen": "img/productos/audifonos-philips.jpg" },
+  { "id": 12, "nombre": "Audífonos gamer Teros TE-8171N", "categoria": "Audífonos", "precio": 99, "stock": 10, "imagen": "img/productos/audifonos-teros-gamer.jpg" }
+]

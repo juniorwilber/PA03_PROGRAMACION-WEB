@@ -1,0 +1,197 @@
+{
+  "fecha": "2026-11-27T06:44:22.686Z",
+  "slowms": 0,
+  "sinIndices": true,
+  "operaciones": [
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 2,
+      "plan": "IXSCAN { _id: 1 }",
+      "claves": 13,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "count",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "RECORD_STORE_FAST_COUNT",
+      "claves": 0,
+      "documentos": 0,
+      "devueltos": 1,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "distinct",
+      "coleccion": "productos",
+      "ms": 39,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 8,
+      "filtro": "{\"distinct\":\"categoria\"}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 45,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{\"categoria\":\"Monitores\"}"
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "productos",
+      "ms": 32,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 1,
+      "filtro": "{\"$match\":{\"categoria\":\"Monitores\"}}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 184,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{\"palabras\":{\"$regex\":\"^loq\"}}"
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "productos",
+      "ms": 211,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 1,
+      "filtro": "{\"$match\":{\"palabras\":{\"$regex\":\"^loq\"}}}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 54,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "count",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "RECORD_STORE_FAST_COUNT",
+      "claves": 0,
+      "documentos": 0,
+      "devueltos": 1,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 113,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25}},{\"precio\":25,\"_id\":{\"$gt\":\"6b092687a9c4b"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 108,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25}},{\"precio\":25,\"_id\":{\"$gt\":\"6b092687a9c4b"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 169,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25.5}},{\"precio\":25.5,\"_id\":{\"$gt\":\"6b092687a"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 96,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25.5}},{\"precio\":25.5,\"_id\":{\"$gt\":\"6b092687a"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 107,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25.9}},{\"precio\":25.9,\"_id\":{\"$gt\":\"6b092687a"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 45,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 50000,
+      "devueltos": 10,
+      "filtro": "{\"stock\":{\"$lte\":5}}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "pedidos",
+      "ms": 31,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 30000,
+      "devueltos": 21,
+      "filtro": "{\"estado\":\"pendiente\"}"
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "pedidos",
+      "ms": 31,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 30000,
+      "devueltos": 1,
+      "filtro": "{\"$match\":{\"fecha\":{\"$gte\":\"2026-08-29T06:44:22.557Z\"},\"estado\":{\"$ne\""
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "pedidos",
+      "ms": 50,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 30000,
+      "devueltos": 8,
+      "filtro": "{\"$match\":{\"fecha\":{\"$gte\":\"2026-08-29T06:44:22.557Z\"},\"estado\":{\"$ne\""
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "pedidos",
+      "ms": 87,
+      "plan": "COLLSCAN",
+      "claves": 0,
+      "documentos": 30000,
+      "devueltos": 5,
+      "filtro": "{\"$match\":{\"fecha\":{\"$gte\":\"2026-08-29T06:44:22.557Z\"},\"estado\":{\"$ne\""
+    }
+  ]
+}

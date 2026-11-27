@@ -1,0 +1,197 @@
+{
+  "fecha": "2026-11-27T06:44:27.018Z",
+  "slowms": 0,
+  "sinIndices": false,
+  "operaciones": [
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { _id: 1 }",
+      "claves": 13,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "count",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "RECORD_STORE_FAST_COUNT",
+      "claves": 0,
+      "documentos": 0,
+      "devueltos": 1,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "distinct",
+      "coleccion": "productos",
+      "ms": 1,
+      "plan": "DISTINCT_SCAN { categoria: 1, _id: -1 }",
+      "claves": 8,
+      "documentos": 0,
+      "devueltos": 8,
+      "filtro": "{\"distinct\":\"categoria\"}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 1,
+      "plan": "IXSCAN { categoria: 1, precio: 1, _id: 1 }",
+      "claves": 13,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{\"categoria\":\"Monitores\"}"
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "productos",
+      "ms": 3,
+      "plan": "COUNT_SCAN { categoria: 1, precio: 1, _id: 1 }",
+      "claves": 8055,
+      "documentos": 0,
+      "devueltos": 1,
+      "filtro": "{\"$match\":{\"categoria\":\"Monitores\"}}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 9,
+      "plan": "IXSCAN { palabras: 1 }",
+      "claves": 961,
+      "documentos": 960,
+      "devueltos": 13,
+      "filtro": "{\"palabras\":{\"$regex\":\"^loq\"}}"
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "productos",
+      "ms": 1,
+      "plan": "IXSCAN { palabras: 1 }",
+      "claves": 961,
+      "documentos": 0,
+      "devueltos": 1,
+      "filtro": "{\"$match\":{\"palabras\":{\"$regex\":\"^loq\"}}}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { precio: 1, _id: 1 }",
+      "claves": 13,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "count",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "RECORD_STORE_FAST_COUNT",
+      "claves": 0,
+      "documentos": 0,
+      "devueltos": 1,
+      "filtro": "{}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { precio: 1, _id: 1 }, IXSCAN { precio: 1, _id: 1 }",
+      "claves": 14,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25}},{\"precio\":25,\"_id\":{\"$gt\":\"6b092687a9c4b"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { precio: 1, _id: 1 }, IXSCAN { precio: 1, _id: 1 }",
+      "claves": 13,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25}},{\"precio\":25,\"_id\":{\"$gt\":\"6b092687a9c4b"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { precio: 1, _id: 1 }, IXSCAN { precio: 1, _id: 1 }",
+      "claves": 14,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25.5}},{\"precio\":25.5,\"_id\":{\"$gt\":\"6b092687a"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { precio: 1, _id: 1 }, IXSCAN { precio: 1, _id: 1 }",
+      "claves": 13,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25.5}},{\"precio\":25.5,\"_id\":{\"$gt\":\"6b092687a"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { precio: 1, _id: 1 }, IXSCAN { precio: 1, _id: 1 }",
+      "claves": 13,
+      "documentos": 13,
+      "devueltos": 13,
+      "filtro": "{\"$or\":[{\"precio\":{\"$gt\":25.9}},{\"precio\":25.9,\"_id\":{\"$gt\":\"6b092687a"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "productos",
+      "ms": 0,
+      "plan": "IXSCAN { stock: 1 }",
+      "claves": 10,
+      "documentos": 10,
+      "devueltos": 10,
+      "filtro": "{\"stock\":{\"$lte\":5}}"
+    },
+    {
+      "operacion": "find",
+      "coleccion": "pedidos",
+      "ms": 0,
+      "plan": "IXSCAN { estado: 1, fecha: -1, _id: -1 }",
+      "claves": 21,
+      "documentos": 21,
+      "devueltos": 21,
+      "filtro": "{\"estado\":\"pendiente\"}"
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "pedidos",
+      "ms": 16,
+      "plan": "IXSCAN { estado: 1, fecha: -1, _id: -1 }",
+      "claves": 6998,
+      "documentos": 6993,
+      "devueltos": 1,
+      "filtro": "{\"$match\":{\"fecha\":{\"$gte\":\"2026-08-29T06:44:26.893Z\"},\"estado\":{\"$ne\""
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "pedidos",
+      "ms": 42,
+      "plan": "IXSCAN { estado: 1, fecha: -1, _id: -1 }",
+      "claves": 6998,
+      "documentos": 6993,
+      "devueltos": 8,
+      "filtro": "{\"$match\":{\"fecha\":{\"$gte\":\"2026-08-29T06:44:26.893Z\"},\"estado\":{\"$ne\""
+    },
+    {
+      "operacion": "aggregate",
+      "coleccion": "pedidos",
+      "ms": 86,
+      "plan": "IXSCAN { estado: 1, fecha: -1, _id: -1 }",
+      "claves": 6998,
+      "documentos": 6993,
+      "devueltos": 5,
+      "filtro": "{\"$match\":{\"fecha\":{\"$gte\":\"2026-08-29T06:44:26.893Z\"},\"estado\":{\"$ne\""
+    }
+  ]
+}

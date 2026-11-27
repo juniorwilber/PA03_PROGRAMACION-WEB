@@ -1,0 +1,615 @@
+{
+  "fecha": "2026-11-27T06:44:20.728Z",
+  "entorno": {
+    "mongodb": "9.0.8",
+    "node": "v26.13.1",
+    "productos": 50000,
+    "pedidos": 30000,
+    "rondas": 15
+  },
+  "resultados": [
+    {
+      "id": "E1",
+      "titulo": "Carga inicial del catálogo",
+      "desafio": "La versión anterior descargaba TODOS los productos con todos sus campos y filtraba en el navegador.",
+      "tecnica": "Paginación (limit) + proyección de solo 5 campos",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "find({}) completo",
+        "medianaMs": 814.71,
+        "p95Ms": 973.43,
+        "minMs": 761.72,
+        "bytes": 48804345,
+        "documentos": 50000,
+        "plan": null
+      },
+      "despues": {
+        "descripcion": "find({}, proyección).sort({_id:-1}).limit(13)",
+        "medianaMs": 1.78,
+        "p95Ms": 4.49,
+        "minMs": 1.72,
+        "bytes": 2764,
+        "documentos": 13,
+        "plan": null
+      },
+      "mejora": 457.7
+    },
+    {
+      "id": "E2",
+      "titulo": "Filtrar por categoría y ordenar por precio",
+      "desafio": "Sin índice MongoDB recorre toda la colección (COLLSCAN) y ordena en memoria (SORT).",
+      "tecnica": "Índice compuesto { categoria, precio, _id } siguiendo la regla ESR",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "misma consulta",
+        "medianaMs": 31.51,
+        "p95Ms": 38.23,
+        "minMs": 28.18,
+        "bytes": 2427,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "SORT",
+            "COLLSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← SORT ← COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": true,
+          "docsExaminados": 50000,
+          "clavesExaminadas": 0,
+          "devueltos": 13,
+          "tiempoMs": 43
+        }
+      },
+      "despues": {
+        "descripcion": "misma consulta",
+        "medianaMs": 1.44,
+        "p95Ms": 31.56,
+        "minMs": 0.81,
+        "bytes": 2427,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "LIMIT",
+            "PROJECTION_SIMPLE",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "plan": "LIMIT ← PROJECTION_SIMPLE ← FETCH ← IXSCAN",
+          "indices": [
+            "categoria_precio"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": false,
+          "docsExaminados": 13,
+          "clavesExaminadas": 13,
+          "devueltos": 13,
+          "tiempoMs": 0
+        }
+      },
+      "mejora": 21.9
+    },
+    {
+      "id": "E3",
+      "titulo": "Búsqueda por nombre (\"loq\")",
+      "desafio": "Una regex sin ancla y sin distinguir mayúsculas (/loq/i) no puede usar índices y revisa cada nombre.",
+      "tecnica": "Arreglo de palabras normalizadas + índice multiclave + regex anclada (^loq)",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "find({ nombre: /loq/i }).sort({ precio: 1 })",
+        "medianaMs": 47.01,
+        "p95Ms": 53.05,
+        "minMs": 45.79,
+        "bytes": 2619,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "SORT",
+            "COLLSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← SORT ← COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": true,
+          "docsExaminados": 50000,
+          "clavesExaminadas": 0,
+          "devueltos": 13,
+          "tiempoMs": 61
+        }
+      },
+      "despues": {
+        "descripcion": "find({ palabras: /^loq/ }).sort({ precio: 1 })",
+        "medianaMs": 5.97,
+        "p95Ms": 23.84,
+        "minMs": 3.27,
+        "bytes": 2619,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "SORT",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← SORT ← FETCH ← IXSCAN",
+          "indices": [
+            "palabras"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": true,
+          "docsExaminados": 960,
+          "clavesExaminadas": 961,
+          "devueltos": 13,
+          "tiempoMs": 11
+        }
+      },
+      "mejora": 7.9
+    },
+    {
+      "id": "E4",
+      "titulo": "Búsqueda con índice de texto ($text, alternativa)",
+      "desafio": "Comparar la regex original con el índice de texto en español de MongoDB.",
+      "tecnica": "Índice de texto { nombre: text, categoria: text } con idioma español",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "find({ nombre: /mx master/i })",
+        "medianaMs": 1.87,
+        "p95Ms": 12.33,
+        "minMs": 1.37,
+        "bytes": 2803,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "LIMIT",
+            "PROJECTION_SIMPLE",
+            "COLLSCAN"
+          ],
+          "plan": "LIMIT ← PROJECTION_SIMPLE ← COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": false,
+          "docsExaminados": 427,
+          "clavesExaminadas": 0,
+          "devueltos": 13,
+          "tiempoMs": 0
+        }
+      },
+      "despues": {
+        "descripcion": "find({ $text: { $search: '\"mx master\"' } })",
+        "medianaMs": 1.06,
+        "p95Ms": 3.03,
+        "minMs": 0.85,
+        "bytes": 2805,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "LIMIT",
+            "PROJECTION_SIMPLE",
+            "TEXT_MATCH",
+            "FETCH",
+            "OR",
+            "IXSCAN",
+            "IXSCAN"
+          ],
+          "plan": "LIMIT ← PROJECTION_SIMPLE ← TEXT_MATCH ← FETCH ← OR ← IXSCAN ← IXSCAN",
+          "indices": [
+            "texto_nombre"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": false,
+          "docsExaminados": 13,
+          "clavesExaminadas": 13,
+          "devueltos": 13,
+          "tiempoMs": 0
+        }
+      },
+      "mejora": 1.8
+    },
+    {
+      "id": "E5",
+      "titulo": "Paginación profunda (página 2001)",
+      "desafio": "skip(N) obliga a recorrer y descartar N documentos: cada página es más lenta que la anterior.",
+      "tecnica": "Paginación por cursor (keyset) sobre el índice { precio, _id }",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "sort({ precio: 1 }).skip(24000).limit(13)",
+        "medianaMs": 135.45,
+        "p95Ms": 271.12,
+        "minMs": 119.81,
+        "bytes": 2815,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "SKIP",
+            "SORT",
+            "COLLSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← SKIP ← SORT ← COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": true,
+          "docsExaminados": 50000,
+          "clavesExaminadas": 0,
+          "devueltos": 13,
+          "tiempoMs": 159
+        }
+      },
+      "despues": {
+        "descripcion": "find({ $or: [precio > p, (precio = p y _id > id)] }).limit(13)",
+        "medianaMs": 1.53,
+        "p95Ms": 12.39,
+        "minMs": 1.29,
+        "bytes": 2815,
+        "documentos": 13,
+        "plan": {
+          "etapas": [
+            "SUBPLAN",
+            "LIMIT",
+            "PROJECTION_SIMPLE",
+            "FETCH",
+            "SORT_MERGE",
+            "IXSCAN",
+            "IXSCAN"
+          ],
+          "plan": "SUBPLAN ← LIMIT ← PROJECTION_SIMPLE ← FETCH ← SORT_MERGE ← IXSCAN ← IXSCAN",
+          "indices": [
+            "precio_id"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": false,
+          "docsExaminados": 13,
+          "clavesExaminadas": 13,
+          "devueltos": 13,
+          "tiempoMs": 3
+        }
+      },
+      "mejora": 88.5
+    },
+    {
+      "id": "E6",
+      "titulo": "Contar el total de productos",
+      "desafio": "countDocuments({}) recorre todos los documentos solo para contarlos.",
+      "tecnica": "estimatedDocumentCount() lee el contador de los metadatos de la colección",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "countDocuments({})",
+        "medianaMs": 15.83,
+        "p95Ms": 28.64,
+        "minMs": 15.42,
+        "bytes": 5,
+        "documentos": null,
+        "plan": null
+      },
+      "despues": {
+        "descripcion": "estimatedDocumentCount()",
+        "medianaMs": 0.78,
+        "p95Ms": 10.98,
+        "minMs": 0.51,
+        "bytes": 5,
+        "documentos": null,
+        "plan": null
+      },
+      "mejora": 20.3
+    },
+    {
+      "id": "E7",
+      "titulo": "Lista de categorías",
+      "desafio": "Obtener los valores distintos de categoría recorre toda la colección.",
+      "tecnica": "distinct() sobre índice (DISTINCT_SCAN); en la aplicación, además, caché en memoria de 10 minutos",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "distinct('categoria') sin índice",
+        "medianaMs": 34.61,
+        "p95Ms": 50.72,
+        "minMs": 34.02,
+        "bytes": 93,
+        "documentos": 8,
+        "plan": {
+          "etapas": [
+            "COLLSCAN"
+          ],
+          "plan": "COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": false,
+          "docsExaminados": 50000,
+          "clavesExaminadas": 0,
+          "devueltos": 50000,
+          "tiempoMs": 21
+        }
+      },
+      "despues": {
+        "descripcion": "distinct('categoria') con índice",
+        "medianaMs": 0.91,
+        "p95Ms": 15.32,
+        "minMs": 0.67,
+        "bytes": 93,
+        "documentos": 8,
+        "plan": {
+          "etapas": [
+            "PROJECTION_COVERED",
+            "DISTINCT_SCAN"
+          ],
+          "plan": "PROJECTION_COVERED ← DISTINCT_SCAN",
+          "indices": [
+            "categoria_recientes"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": false,
+          "docsExaminados": 0,
+          "clavesExaminadas": 8,
+          "devueltos": 8,
+          "tiempoMs": 0
+        }
+      },
+      "mejora": 38
+    },
+    {
+      "id": "E8",
+      "titulo": "Productos con stock bajo (≤ 5)",
+      "desafio": "Un índice normal sobre stock guardaría los 50 000 productos aunque solo interesan ~8 %.",
+      "tecnica": "Índice parcial { stock } con partialFilterExpression { stock ≤ 5 }",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "misma consulta",
+        "medianaMs": 28.72,
+        "p95Ms": 58.63,
+        "minMs": 25.37,
+        "bytes": 4054,
+        "documentos": 20,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "SORT",
+            "COLLSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← SORT ← COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": true,
+          "docsExaminados": 50000,
+          "clavesExaminadas": 0,
+          "devueltos": 20,
+          "tiempoMs": 41
+        }
+      },
+      "despues": {
+        "descripcion": "misma consulta",
+        "medianaMs": 1.32,
+        "p95Ms": 32.68,
+        "minMs": 1.1,
+        "bytes": 4054,
+        "documentos": 20,
+        "plan": {
+          "etapas": [
+            "LIMIT",
+            "PROJECTION_SIMPLE",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "plan": "LIMIT ← PROJECTION_SIMPLE ← FETCH ← IXSCAN",
+          "indices": [
+            "stock_bajo"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": false,
+          "docsExaminados": 20,
+          "clavesExaminadas": 20,
+          "devueltos": 20,
+          "tiempoMs": 0
+        }
+      },
+      "mejora": 21.8
+    },
+    {
+      "id": "E9",
+      "titulo": "Reporte de ventas por categoría (90 días)",
+      "desafio": "Unir cada línea de pedido con su producto ($lookup) y filtrar al final procesa todos los pedidos.",
+      "tecnica": "Desnormalización (categoría dentro del pedido) + $match al inicio, que usa el índice { estado, fecha }",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "$unwind → $lookup productos → $match fecha → $group",
+        "medianaMs": 1316.48,
+        "p95Ms": 1603.59,
+        "minMs": 1277.53,
+        "bytes": 447,
+        "documentos": 8,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "COLLSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": false,
+          "docsExaminados": 30000,
+          "clavesExaminadas": 0,
+          "devueltos": 6993,
+          "tiempoMs": 1416
+        }
+      },
+      "despues": {
+        "descripcion": "$match fecha (índice) → $unwind → $group",
+        "medianaMs": 51.63,
+        "p95Ms": 76.75,
+        "minMs": 37.97,
+        "bytes": 495,
+        "documentos": 8,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← FETCH ← IXSCAN",
+          "indices": [
+            "estado_fecha"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": false,
+          "docsExaminados": 6993,
+          "clavesExaminadas": 6998,
+          "devueltos": 6993,
+          "tiempoMs": 48
+        }
+      },
+      "mejora": 25.5
+    },
+    {
+      "id": "E10",
+      "titulo": "Stock actual de los productos de los últimos 20 pedidos",
+      "desafio": "Problema N+1: una consulta por los pedidos y luego una consulta más por cada producto.",
+      "tecnica": "Una sola consulta con $in + proyección (y pedidos ordenados con el índice fecha)",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "1 consulta de pedidos + 1 findOne por cada línea",
+        "medianaMs": 73.81,
+        "p95Ms": 173.9,
+        "minMs": 55.98,
+        "bytes": 49715,
+        "documentos": 51,
+        "plan": null
+      },
+      "despues": {
+        "descripcion": "1 consulta de pedidos + 1 consulta { _id: { $in: ids } }",
+        "medianaMs": 2.2,
+        "p95Ms": 4.47,
+        "minMs": 1.75,
+        "bytes": 5113,
+        "documentos": 51,
+        "plan": null
+      },
+      "mejora": 33.6
+    },
+    {
+      "id": "E11",
+      "titulo": "Pedidos pendientes más recientes",
+      "desafio": "Filtrar por estado y ordenar por fecha sin índice obliga a revisar y ordenar todos los pedidos.",
+      "tecnica": "Índice compuesto { estado, fecha, _id } (igualdad + orden)",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "misma consulta",
+        "medianaMs": 20.05,
+        "p95Ms": 22.44,
+        "minMs": 19.4,
+        "bytes": 2500,
+        "documentos": 20,
+        "plan": {
+          "etapas": [
+            "PROJECTION_SIMPLE",
+            "SORT",
+            "COLLSCAN"
+          ],
+          "plan": "PROJECTION_SIMPLE ← SORT ← COLLSCAN",
+          "indices": [],
+          "usaIndice": false,
+          "escaneoCompleto": true,
+          "ordenEnMemoria": true,
+          "docsExaminados": 30000,
+          "clavesExaminadas": 0,
+          "devueltos": 20,
+          "tiempoMs": 26
+        }
+      },
+      "despues": {
+        "descripcion": "misma consulta",
+        "medianaMs": 0.85,
+        "p95Ms": 3.86,
+        "minMs": 0.65,
+        "bytes": 2500,
+        "documentos": 20,
+        "plan": {
+          "etapas": [
+            "LIMIT",
+            "PROJECTION_SIMPLE",
+            "FETCH",
+            "IXSCAN"
+          ],
+          "plan": "LIMIT ← PROJECTION_SIMPLE ← FETCH ← IXSCAN",
+          "indices": [
+            "estado_fecha"
+          ],
+          "usaIndice": true,
+          "escaneoCompleto": false,
+          "ordenEnMemoria": false,
+          "docsExaminados": 20,
+          "clavesExaminadas": 20,
+          "devueltos": 20,
+          "tiempoMs": 0
+        }
+      },
+      "mejora": 23.6
+    },
+    {
+      "id": "E12",
+      "titulo": "Abrir conexión por consulta vs. pool de conexiones",
+      "desafio": "Conectarse a MongoDB en cada petición repite el saludo TCP y la autenticación cada vez.",
+      "tecnica": "Un solo MongoClient con pool (maxPoolSize 20) reutilizado por toda la aplicación",
+      "compromiso": false,
+      "antes": {
+        "descripcion": "new MongoClient → connect → findOne → close",
+        "medianaMs": 6.3,
+        "p95Ms": 7.57,
+        "minMs": 4.55,
+        "bytes": 399,
+        "documentos": null,
+        "plan": null
+      },
+      "despues": {
+        "descripcion": "findOne con el cliente compartido",
+        "medianaMs": 0.55,
+        "p95Ms": 0.91,
+        "minMs": 0.44,
+        "bytes": 399,
+        "documentos": null,
+        "plan": null
+      },
+      "mejora": 11.5
+    },
+    {
+      "id": "E13",
+      "titulo": "Costo de escritura: insertar 2 000 productos",
+      "desafio": "Cada índice hay que actualizarlo en cada inserción: los índices aceleran lecturas pero encarecen escrituras.",
+      "tecnica": "Compromiso (trade-off): solo se crean índices que usa alguna consulta",
+      "compromiso": true,
+      "antes": {
+        "descripcion": "insertMany(2000) sin índices",
+        "medianaMs": 28.13,
+        "p95Ms": 29.66,
+        "minMs": 26.99,
+        "bytes": 4,
+        "documentos": null,
+        "plan": null
+      },
+      "despues": {
+        "descripcion": "insertMany(2000) con 7 índices",
+        "medianaMs": 117.14,
+        "p95Ms": 196.12,
+        "minMs": 112.46,
+        "bytes": 4,
+        "documentos": null,
+        "plan": null
+      },
+      "mejora": 0.2
+    }
+  ]
+}
